@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "planning-with-sysspec",
+  "version": "1.0.0",
+  "description": "Spec-first AI coding skill — structured module specs meet file-based planning, inspired by SysSpec (FAST'26)",
+  "owner": {
+    "name": "tianshan",
+    "email": "qutianshan@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "planning-with-sysspec",
+      "description": "File-based planning with SYSSPEC-style structured specs for complex system and concurrency tasks",
+      "source": "./skills"
+    }
+  ]
+}

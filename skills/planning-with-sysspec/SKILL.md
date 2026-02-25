@@ -1,6 +1,6 @@
 ---
 name: planning-with-sysspec
-version: "0.1.0"
+version: "1.0.0"
 description: File-based planning + SYSSPEC-style structured specs for complex system and concurrency tasks. Creates persistent planning files and module specs/spec deltas for spec-first implementation and evolution.
 user-invocable: true
 allowed-tools:
