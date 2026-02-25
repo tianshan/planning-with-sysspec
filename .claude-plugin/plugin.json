@@ -1,0 +1,11 @@
+{
+  "name": "planning-with-sysspec",
+  "version": "0.1.0",
+  "description": "File-based planning with SYSSPEC-style structured specs for complex system and concurrency tasks",
+  "author": {
+    "name": "tianshan"
+  },
+  "license": "MIT",
+  "keywords": ["planning", "sysspec", "concurrency", "specification", "system-engineering"],
+  "skills": "./skills"
+}
