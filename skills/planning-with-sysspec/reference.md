@@ -3,12 +3,14 @@
 ## Purpose
 `planning-with-sysspec` combines file-based planning memory with a structured spec layer for correctness-critical tasks.
 
-## File Layout in Project Root
+## File Layout
+
+All files reside under `specs/<change-name>/`:
 - `sysspec_plan.md` — master plan, phases, risks, status
 - `findings.md` — codebase facts and constraints
 - `progress.md` — commands, changes, test results
-- `specs/<change-name>/module_sysspec.md` — module semantics, invariants, concurrency protocol
-- `specs/<change-name>/spec_delta.md` — explicit behavior deltas
+- `module_sysspec.md` — module semantics, invariants, concurrency protocol
+- `spec_delta.md` — explicit behavior deltas
 
 ## When a Module Needs `module_sysspec.md`
 Create/update it when any of the following apply:

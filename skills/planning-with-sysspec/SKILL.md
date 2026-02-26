@@ -17,12 +17,12 @@ hooks:
     - matcher: "Write|Edit|Bash|Read|Glob|Grep"
       hooks:
         - type: command
-          command: "(test -f sysspec_plan.md && head -40 sysspec_plan.md) || true"
+          command: "for f in specs/*/sysspec_plan.md; do [ -f \"$f\" ] && head -40 \"$f\" && echo '---'; done 2>/dev/null || true"
   PostToolUse:
     - matcher: "Write|Edit"
       hooks:
         - type: command
-          command: "echo '[planning-with-sysspec] File updated. If plan/spec semantics changed, update sysspec_plan.md and progress.md.'"
+          command: "echo '[planning-with-sysspec] File updated. If plan/spec semantics changed, update specs/<change-name>/sysspec_plan.md and progress.md.'"
   Stop:
     - hooks:
         - type: command
@@ -37,7 +37,7 @@ This skill extends file-based planning patterns (plan/findings/progress on disk)
 
 ## What this skill changes vs file-only planning
 
-This skill keeps the persistent planning pattern, but adds a **spec-first path** for system engineering:
+This skill keeps the persistent planning pattern, but adds a **spec-first path** for system engineering. All files live under `specs/<change-name>/`:
 - plan the task (`sysspec_plan.md`)
 - capture discoveries (`findings.md`)
 - log actions/results (`progress.md`)
@@ -46,17 +46,17 @@ This skill keeps the persistent planning pattern, but adds a **spec-first path**
 
 ## FIRST: Initialize Working Files
 
-Before starting a complex task, create these files in the **project root** (not the skill folder):
+Before starting a complex task, create these files under `specs/<change-name>/`:
 
-1. `sysspec_plan.md`
-2. `findings.md`
-3. `progress.md`
+1. `specs/<change-name>/sysspec_plan.md`
+2. `specs/<change-name>/findings.md`
+3. `specs/<change-name>/progress.md`
 
 For correctness-sensitive or concurrency-sensitive work, also create:
 4. `specs/<change-name>/module_sysspec.md`
 5. `specs/<change-name>/spec_delta.md` (if modifying existing behavior)
 
-You can use `scripts/init-session.sh` to create the base files automatically.
+You can use `scripts/init-session.sh <change-name>` to create the base files automatically.
 
 ## Core Principle
 
@@ -82,6 +82,8 @@ Skip for:
 
 ## Required Files and Purposes
 
+All files reside in `specs/<change-name>/`:
+
 | File | Purpose | Update cadence |
 |------|---------|----------------|
 | `sysspec_plan.md` | Phases, goals, scope, risks, current status | After each phase |
@@ -93,7 +95,7 @@ Skip for:
 ## Critical Rules
 
 ### 1) Plan First
-Never start a complex task without `sysspec_plan.md`.
+Never start a complex task without `specs/<change-name>/sysspec_plan.md`.
 
 ### 2) Spec Before Code (for critical paths)
 If task touches concurrency/state consistency/lifecycle ownership:
@@ -101,12 +103,12 @@ If task touches concurrency/state consistency/lifecycle ownership:
 - then implement code
 
 ### 3) The 2-Action Write Rule
-After every 2 read/search/view actions, write key findings to `findings.md` or `progress.md`.
+After every 2 read/search/view actions, write key findings to `specs/<change-name>/findings.md` or `progress.md`.
 
 ### 4) Read Before Decide
 Before architectural or behavioral decisions:
-- read `sysspec_plan.md`
-- read relevant `module_sysspec.md`
+- read `specs/<change-name>/sysspec_plan.md`
+- read relevant `specs/<change-name>/module_sysspec.md`
 
 ### 5) Update After Act
 After completing a phase:
@@ -126,16 +128,16 @@ Track attempts; do not retry the same failing action unchanged.
 
 ### Phase A: Explore & Capture
 1. Read existing code and docs
-2. Write findings to `findings.md`
+2. Write findings to `specs/<change-name>/findings.md`
 3. Identify affected modules and concurrency/state risks
 
 ### Phase B: Plan
-1. Create/update `sysspec_plan.md`
+1. Create/update `specs/<change-name>/sysspec_plan.md`
 2. Define phases, acceptance criteria, validation steps
 3. Decide which modules require structured specs
 
 ### Phase C: Specify (SYSSPEC-like)
-For each critical module, write/update `module_sysspec.md` with:
+For each critical module, write/update `specs/<change-name>/module_sysspec.md` with:
 - State
 - Invariants
 - API Pre/Post (+ System Algorithm, Intent)
@@ -157,7 +159,7 @@ Target ≤500 LoC per module; if a module is larger, decompose into sub-modules 
 4. Re-check spec after each patch
 
 ### Phase E1: SpecEval
-Review each implemented function against `module_sysspec.md`:
+Review each implemented function against `specs/<change-name>/module_sysspec.md`:
 - Pre/Post conditions satisfied?
 - Invariants preserved?
 - Concurrency protocol followed (lock ordering, protects, pre/post)?
@@ -172,13 +174,13 @@ Run (as applicable):
 
 ### Phase F: Evolve via Spec Delta
 If behavior changes or ambiguity is discovered:
-1. Update `spec_delta.md`
-2. Update `module_sysspec.md`
+1. Update `specs/<change-name>/spec_delta.md`
+2. Update `specs/<change-name>/module_sysspec.md`
 3. Then update code/tests
 
 ## Minimal SYSSPEC-like Schema (Required Sections)
 
-For critical modules, `module_sysspec.md` must include:
+For critical modules, `specs/<change-name>/module_sysspec.md` must include:
 
 - `## 1. State`
 - `## 2. Invariants`
@@ -202,22 +204,22 @@ After 3 failures:
 
 | Don't | Do Instead |
 |------|------------|
-| Start coding from vague prompt | Create `sysspec_plan.md` first |
-| Encode behavior only in code | Write `module_sysspec.md` |
-| Silently change semantics while fixing bug | Create `spec_delta.md` |
+| Start coding from vague prompt | Create `specs/<change-name>/sysspec_plan.md` first |
+| Encode behavior only in code | Write `specs/<change-name>/module_sysspec.md` |
+| Silently change semantics while fixing bug | Create `specs/<change-name>/spec_delta.md` |
 | Retry same failed command | Change approach and log it |
-| Keep discoveries in chat-only context | Write `findings.md`/`progress.md` |
+| Keep discoveries in chat-only context | Write `findings.md`/`progress.md` under `specs/<change-name>/` |
 | Mix concurrency logic into core algorithm | Implement sequential logic first (D1), then layer concurrency (D2) |
-| Ship code without spec review | Run SpecEval (E1) against module_sysspec.md before testing |
+| Ship code without spec review | Run SpecEval (E1) against `specs/<change-name>/module_sysspec.md` before testing |
 
 ## Quick Start
 
-1. Initialize files: `sh <skill>/scripts/init-session.sh .`
-2. Fill `sysspec_plan.md` with scope/phases/validation plan.
+1. Initialize files: `sh <skill>/scripts/init-session.sh <change-name>`
+2. Fill `specs/<change-name>/sysspec_plan.md` with scope/phases/validation plan.
 3. For critical modules, create `specs/<change-name>/module_sysspec.md` from template.
-4. Implement in small patches and continuously update `progress.md`.
-5. If semantics change, write `spec_delta.md` before code edits.
+4. Implement in small patches and continuously update `specs/<change-name>/progress.md`.
+5. If semantics change, write `specs/<change-name>/spec_delta.md` before code edits.
 
 ## Suggested Invocation Prompt
 
-"Use planning-with-sysspec. Create sysspec_plan.md/findings.md/progress.md, identify critical modules, draft module SYSSPECs, then implement in small verified patches."
+"Use planning-with-sysspec. Create specs/<change-name>/ with sysspec_plan.md/findings.md/progress.md, identify critical modules, draft module SYSSPECs, then implement in small verified patches."
